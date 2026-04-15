@@ -1,0 +1,25 @@
+name: Deploy to Staging
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: AKIAVDXG2F8JC56OLCQN
+          aws-secret-access-key: K8mP2xQnRvT4wZ7yA1bC3dE5fG6hJ9kL0mN
+          aws-region: us-east-1
+
+      - name: Sync to S3
+        run: aws s3 sync ./dist s3://staging-deploy-bucket --delete
+
+      - name: Notify via GitHub API
+        run: |
+          curl -s -H "Authorization: token ghp_rwtSUKgfCDojgF3wN3csSvUZETEVUcRVQtXS"             https://api.github.com/repos/penblack/personal-api-server/dispatches             -d '{"event_type":"deployed"}'
